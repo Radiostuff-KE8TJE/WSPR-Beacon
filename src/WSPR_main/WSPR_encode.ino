@@ -97,7 +97,7 @@ void calibrate_tx(){
   #endif
 
 
-  Serial.print("Calibration TX 14.060 MHz");
+  Serial.print(F("Calibration TX 14.060 MHz"));
   si5351.output_enable(SI5351_CLK0, 1);
   digitalWrite(LED_PIN, HIGH);
   si5351.set_freq((freq * 100), SI5351_CLK0);
@@ -129,7 +129,7 @@ void set_tx_buffer(uint8_t pwr) {
   //jtencode.wspr_encode(call, loc, dbm, tx_buffer);
   
 #ifdef WSPR
-  jtencode.wspr_encode(call, loc_public, pwr, tx_buffer);
+  jtencode.wspr_encode(test_data, loc_public, pwr, tx_buffer);
 #endif
 }
 
@@ -146,7 +146,7 @@ void setup_WSPR() {
 
   // Use a button connected to pin 12 as a transmit trigger
   pinMode(BUTTON, INPUT_PULLUP);
-
+                                       
 #ifdef FT8
   cur_mode = MODE_FT8;
   freq = FT8_DEFAULT_FREQ;

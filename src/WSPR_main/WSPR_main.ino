@@ -19,11 +19,11 @@ char time_str[12];
 char tmp_str[15];
 int msg_id = 0;
 int loc_valid = 0;
-int ts = 0;
+int time_slot = 0;
 float lon, lat, utc, alt_num;
 
-char call[] = "KE8TJE";
-char loc_public[] = "xxxx";
+char call[7] = "KE8TJE";
+char loc_public[] = "xxxxxx"; 
 
 
 //#define FT8 1
@@ -37,7 +37,7 @@ char loc_public[] = "xxxx";
 //#define alt_test 1
 
 //#define calibrate
-#define calibration_offset 18UL ;
+#define calibration_offset 118UL ;
 #define calibration_freq_shift_up 1
 
 //#define blind_WSPR 1 //test mode without GPS lock
@@ -52,6 +52,7 @@ void setup() {
   // put your setup code here, to run once:
   Serial.begin(115200);
   Serial.println(F("KE8TJE WSPR testing - 20 m"));
+  time_slot = 0; 
 
 #ifdef WSPR
   Serial.println(F("mode\t: WSPR"));
@@ -76,7 +77,7 @@ void setup() {
 #endif
 
 #ifdef blind_WSPR
-  Serial.println("Blind WSPR TX");
+  Serial.println(F("Blind WSPR TX"));
   encode();             //Send WSPR
 #endif
 
@@ -165,34 +166,52 @@ void update_GPS(char *p) {
   int sec = long(utc) % 100;
   int min = long(utc) % 10000 - sec;
 
-  Serial.print("UTC:");
+  Serial.print(F("UTC:"));
   Serial.print(min);
-  Serial.print(",");
+  Serial.print(F(","));
   Serial.println(sec);
   Serial.println(grid);
+
+  
 
 #ifdef WSPR
   // WSPR
   if (sec == 0 & (min % 200) == 0 & loc_valid) {
     gps.stopListening();
-      
-    ts = 0; //overide send only first 4 grid
+    
+    // update call to trigger t3-msg
+    if (time_slot>1) 
+      sprintf(test_data,"<%s>",call);
+    else
+      strcpy(test_data,call);
+
+
+
+
+    //overide send only first 6 grid
     //location update on TX data
-    for (int i = 0; i < 4; i++) {
-          loc_public[i] = grid[i + ts * 4];
+    for (int i = 0; i < 6; i++) {
+          loc_public[i] = grid[i];
         }
 
-    Serial.print("WSPR-20m :");
+    Serial.print(F("[i] WSPR-20m :"));
+    Serial.print(time_slot);
     Serial.print(loc_public);
+    Serial.print(test_data); 
     Serial.println();
 
     set_tx_buffer(27);   //update the location and encode
     encode();             //Send WSPR     
 
+
+    time_slot += 1;
 #endif
 
     delay(100);            //delay to avoid extra triggers
-    Serial.println("End WSPR");
+    Serial.println(F("End WSPR"));
+
+    if (time_slot==4) time_slot = 0; //reset msg type rotation
+
     gps.listen(); 
 
   }else{

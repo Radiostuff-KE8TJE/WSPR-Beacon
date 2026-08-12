@@ -7,7 +7,7 @@
 - SMD GPS rated for high altitude
 - FT43 ferite can be installed onthe PCB to make it a stand alone tracker
 
-![](Schematic_v1.png)
+![](./blob/Schematic_v1.png)
 
 ## PCB
 
